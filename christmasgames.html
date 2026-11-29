@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Vocabulary Games</title>
+  <style>
+    :root {
+      --red: #9e2530;
+      --green: #165b3d;
+      --gold: #f3cf76;
+      --cream: #fff9e9;
+      --ink: #26352c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, #ffffff30 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 35%, #ffffff30 0 2px, transparent 3px),
+        linear-gradient(145deg, #123f30, #1d6445 50%, #123f30);
+      background-size: 80px 80px, 110px 110px, auto;
+    }
+
+    header {
+      padding: 2rem 1rem 1rem;
+      text-align: center;
+      color: white;
+    }
+
+    h1 {
+      margin: 0 0 .4rem;
+      color: var(--gold);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      text-shadow: 2px 3px 0 #651d23;
+    }
+
+    header p { margin: 0; font-size: 1.1rem; }
+
+    main {
+      width: min(1050px, calc(100% - 2rem));
+      margin: 0 auto 2rem;
+    }
+
+    .game {
+      margin: 1.25rem 0;
+      padding: clamp(1rem, 3vw, 2rem);
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      background: var(--cream);
+      box-shadow: 0 10px 24px #071d1570;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--red);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .instructions { line-height: 1.5; }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: .75rem;
+    }
+
+    .match-card {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      align-items: center;
+      gap: .7rem;
+      padding: .7rem;
+      border: 2px solid #d8c99e;
+      border-radius: 14px;
+      background: white;
+    }
+
+    .picture {
+      font-size: 2.4rem;
+      text-align: center;
+    }
+
+    select, button {
+      font: inherit;
+    }
+
+    select {
+      width: 100%;
+      padding: .65rem;
+      border: 2px solid #9cac91;
+      border-radius: 9px;
+      background: white;
+    }
+
+    button {
+      padding: .7rem 1.1rem;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--red);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(1.12); }
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid #e4a927;
+      outline-offset: 3px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .75rem;
+      margin-top: 1rem;
+    }
+
+    .secondary { background: var(--green); }
+
+    .feedback {
+      min-height: 1.5em;
+      margin: .8rem 0 0;
+      color: var(--red);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .gap-list {
+      display: grid;
+      gap: .8rem;
+    }
+
+    .gap-card {
+      padding: .9rem;
+      border: 2px solid #d8c99e;
+      border-radius: 14px;
+      background: white;
+    }
+
+    .sentence {
+      margin: 0 0 .65rem;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 100px;
+      padding: 0 .25rem;
+      border-bottom: 2px solid var(--red);
+      color: var(--red);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    .choice {
+      padding: .45rem .8rem;
+      border: 2px solid var(--green);
+      color: var(--green);
+      background: white;
+    }
+
+    .choice.selected {
+      color: white;
+      background: var(--green);
+    }
+
+    .star-overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: none;
+      place-items: center;
+      overflow: hidden;
+      background: #071d15d9;
+    }
+
+    .star-overlay.show { display: grid; }
+
+    .star-message {
+      position: relative;
+      z-index: 2;
+      padding: 2rem;
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      color: white;
+      background: var(--red);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      text-align: center;
+      box-shadow: 0 0 35px #f3cf76aa;
+    }
+
+    .star-message button {
+      display: block;
+      margin: 1rem auto 0;
+      color: var(--ink);
+      background: var(--gold);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1rem;
+    }
+
+    .shooting-star {
+      position: absolute;
+      top: 20%;
+      left: -20%;
+      color: var(--gold);
+      font-size: 4rem;
+      text-shadow: 0 0 20px white;
+      animation: shoot 1.4s ease-out forwards;
+    }
+
+    @keyframes shoot {
+      to { transform: translate(130vw, 45vh) rotate(-20deg); }
+    }
+
+    footer {
+      padding: 0 1rem 1.5rem;
+      color: white;
+      text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎄 Christmas Vocabulary Games 🎄</h1>
+    <p>Learn Christmas words and have fun!</p>
+  </header>
+
+  <main>
+    <section class="game" aria-labelledby="matching-title">
+      <h2 id="matching-title">Game 1: Match the pictures</h2>
+      <p class="instructions">
+        Choose the correct Christmas word for each picture, then click
+        <strong>Check answers</strong>.
+      </p>
+      <div id="match-grid" class="match-grid"></div>
+      <div class="actions">
+        <button id="check-match" type="button">Check answers</button>
+        <button id="reset-match" class="secondary" type="button">Shuffle and try again</button>
+      </div>
+      <p id="match-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="game" aria-labelledby="gap-title">
+      <h2 id="gap-title">Game 2: Fill in the gaps</h2>
+      <p class="instructions">
+        Read each sentence and click the word that completes it.
+      </p>
+      <div id="gap-list" class="gap-list"></div>
+      <div class="actions">
+        <button id="check-gap" type="button">Check answers</button>
+        <button id="reset-gap" class="secondary" type="button">Shuffle and try again</button>
+      </div>
+      <p id="gap-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>✨ Have a merry Christmas! ✨</footer>
+
+  <div id="star-overlay" class="star-overlay" role="dialog"
+       aria-modal="true" aria-labelledby="star-text">
+    <span class="shooting-star" aria-hidden="true">★</span>
+    <div class="star-message">
+      <div id="star-text">Congratulations and Merry Christmas!</div>
+      <button id="close-star" type="button">Play again</button>
+    </div>
+  </div>
+
+  <script>
+    const vocab = [
+      { word: "a candle", emoji: "🕯️", sentence: "We light a ____ at Christmas." },
+      { word: "a Christmas tree", emoji: "🎄", sentence: "We put decorations on the ____." },
+      { word: "Christmas lights", emoji: "💡", sentence: "The ____ shine on the tree and house." },
+      { word: "an elf", emoji: "🧝", sentence: "Santa's little helper is ____." },
+      { word: "Santa Claus", emoji: "🎅", sentence: "____ brings presents at Christmas." },
+      { word: "tinsel", emoji: "✨", sentence: "We put shiny ____ on the Christmas tree." },
+      { word: "a reindeer", emoji: "🦌", sentence: "A ____ has antlers and can pull Santa's sleigh." },
+      { word: "a sleigh", emoji: "🛷", sentence: "Santa travels in a ____." },
+      { word: "a Christmas stocking", emoji: "🧦", sentence: "We hang a ____ by the fireplace." },
+      { word: "a fireplace", emoji: "🔥", sentence: "The family sits by the warm ____." }
+    ];
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function showStar() {
+      const overlay = document.getElementById("star-overlay");
+      overlay.classList.add("show");
+      // Restart the shooting-star animation each time.
+      const star = overlay.querySelector(".shooting-star");
+      star.style.animation = "none";
+      void star.offsetWidth;
+      star.style.animation = "";
+      document.getElementById("close-star").focus();
+    }
+
+    function hideStar() {
+      document.getElementById("star-overlay").classList.remove("show");
+    }
+
+    document.getElementById("close-star").addEventListener("click", hideStar);
+
+    function buildMatchingGame() {
+      const grid = document.getElementById("match-grid");
+      grid.innerHTML = "";
+      document.getElementById("match-feedback").textContent = "";
+
+      // Shuffle the pictures and the words independently.
+      const pictures = shuffle(vocab);
+      const wordChoices = shuffle(vocab);
+
+      pictures.forEach((item, index) => {
+        const card = document.createElement("label");
+        card.className = "match-card";
+        card.innerHTML = `
+          <span class="picture" role="img" aria-label="${item.word}">
+            ${item.emoji}
+          </span>
+          <select aria-label="Choose the word for picture ${index + 1}">
+            <option value="">Choose a word…</option>
+            ${wordChoices.map(choice =>
+              `<option value="${choice.word}">${choice.word}</option>`
+            ).join("")}
+          </select>
+        `;
+        card.dataset.answer = item.word;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("check-match").addEventListener("click", () => {
+      const cards = [...document.querySelectorAll("#match-grid .match-card")];
+      const allCorrect = cards.every(card =>
+        card.querySelector("select").value === card.dataset.answer
+      );
+
+      if (allCorrect) {
+        document.getElementById("match-feedback").textContent = "";
+        showStar();
+      } else {
+        document.getElementById("match-feedback").textContent = "Try again!";
+      }
+    });
+
+    document.getElementById("reset-match").addEventListener("click", buildMatchingGame);
+
+    function buildGapGame() {
+      const list = document.getElementById("gap-list");
+      list.innerHTML = "";
+      document.getElementById("gap-feedback").textContent = "";
+
+      shuffle(vocab).forEach((item, index) => {
+        const distractors = shuffle(vocab.filter(other => other.word !== item.word))
+          .slice(0, 2);
+        const choices = shuffle([item, ...distractors]);
+
+        const card = document.createElement("article");
+        card.className = "gap-card";
+        card.dataset.answer = item.word;
+        card.innerHTML = `
+          <p class="sentence">
+            <strong>${index + 1}.</strong>
+            ${item.sentence.replace("____", '<span class="blank">_____</span>')}
+          </p>
+          <div class="choices" role="group" aria-label="Choose a word for sentence ${index + 1}">
+            ${choices.map(choice =>
+              `<button class="choice" type="button" data-word="${choice.word}">
+                ${choice.word}
+              </button>`
+            ).join("")}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll(".choice").forEach(button => {
+        button.addEventListener("click", () => {
+          const card = button.closest(".gap-card");
+          card.querySelectorAll(".choice").forEach(choice => {
+            choice.classList.remove("selected");
+            choice.setAttribute("aria-pressed", "false");
+          });
+          button.classList.add("selected");
+          button.setAttribute("aria-pressed", "true");
+          card.querySelector(".blank").textContent = button.dataset.word;
+        });
+      });
+    }
+
+    document.getElementById("check-gap").addEventListener("click", () => {
+      const cards = [...document.querySelectorAll("#gap-list .gap-card")];
+      const allCorrect = cards.every(card => {
+        const selected = card.querySelector(".choice.selected");
+        return selected && selected.dataset.word === card.dataset.answer;
+      });
+
+      document.getElementById("gap-feedback").textContent = allCorrect
+        ? "Excellent work! You know your Christmas words! 🎄"
+        : "Try again! Check each sentence and choose a word.";
+    });
+
+    document.getElementById("reset-gap").addEventListener("click", buildGapGame);
+
+    buildMatchingGame();
+    buildGapGame();
+  </script>
+</body>
+</html>
